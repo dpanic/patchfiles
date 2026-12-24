@@ -18,9 +18,11 @@ commandsAfter:
   - |
     # zram is the fast tier: compressed swap that lives in RAM. Priority 100 puts it
     # ahead of any disk swap, which stays as the overflow tier that can actually free RAM.
+    # Half of RAM up to 8 GB, then a quarter of it (in 4 GB steps) up to 16 GB: on a 61 GiB
+    # desktop 8 GB sat over 95% full for three days. A resize needs a reboot.
     cat > /etc/systemd/zram-generator.conf << 'EOFZRAM'
     [zram0]
-    zram-size = min(ram / 2, 8192)
+    zram-size = min(ram / 2, max(8192, min(ceil(ram / 16384) * 4096, 16384)))
     compression-algorithm = zstd
     swap-priority = 100
     EOFZRAM
